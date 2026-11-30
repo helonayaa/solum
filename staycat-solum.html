@@ -56,35 +56,36 @@
       overflow-x: hidden;
     }
 
+    /* ================= TOMBOL IKON SUARA KECIL (HP & LAPTOP, AUTO-HIDE SAAT SCROLL) ================= */
     .music-toggle-btn {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 18px;
+      right: 12px;
       z-index: 1200;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
       background: var(--dora-yellow);
       color: var(--dora-purple);
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 3px solid #ffffff;
+      font-size: 1.08rem;
+      border: 2.5px solid #ffffff;
       box-shadow: 0 4px 0 #c99a00, 0 8px 16px rgba(0, 0, 0, 0.18);
       cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .music-toggle-btn:hover {
-      transform: scale(1.05);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.2s ease;
     }
 
     .music-toggle-btn.playing {
       background: var(--dora-pink);
       color: #ffffff;
       box-shadow: 0 4px 0 #ad1457, 0 8px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .music-toggle-btn.scrolled-away:not(:hover):not(:focus-visible):not(:active) {
+      transform: translateX(74%);
+      opacity: 0.38;
     }
 
     .scroll-scene {
@@ -792,9 +793,16 @@
 </head>
 <body>
 
-  <button class="music-toggle-btn" id="musicToggleBtn" type="button" onclick="toggleDoraMusic()">
-    <span id="musicIcon">🎵</span>
-    <span id="musicLabel">Dora Theme: Off</span>
+  <!-- TOMBOL IKON SUARA KECIL -->
+  <button
+    class="music-toggle-btn"
+    id="musicToggleBtn"
+    type="button"
+    title="Play / Stop suara"
+    aria-label="Play atau stop suara"
+    onclick="toggleDoraMusic()"
+  >
+    <span id="musicIcon">🔇</span>
   </button>
 
   <audio id="doraAudio" src="lagu-dora.mp3" loop preload="auto"></audio>
@@ -1003,6 +1011,27 @@
       return res.json();
     }
 
+    // ================= AUTO-HIDE IKON SUARA SAAT SCROLL =================
+    const musicBtnEl = document.getElementById('musicToggleBtn');
+    let scrollStopTimer = null;
+
+    function handleScrollHideMusicBtn() {
+      if (window.scrollY > 24) {
+        musicBtnEl.classList.add('scrolled-away');
+      } else {
+        musicBtnEl.classList.remove('scrolled-away');
+      }
+
+      clearTimeout(scrollStopTimer);
+      scrollStopTimer = setTimeout(() => {
+        if (window.scrollY <= 24) {
+          musicBtnEl.classList.remove('scrolled-away');
+        }
+      }, 900);
+    }
+
+    window.addEventListener('scroll', handleScrollHideMusicBtn, { passive: true });
+
     // ================= BACKSOUND DORA =================
     let isMusicPlaying = false;
     let synthTimer = null;
@@ -1056,12 +1085,9 @@
 
     function setMusicUI(playing) {
       isMusicPlaying = playing;
-      const btn = document.getElementById('musicToggleBtn');
       const icon = document.getElementById('musicIcon');
-      const label = document.getElementById('musicLabel');
-      btn.classList.toggle('playing', playing);
-      icon.textContent = playing ? '🎶' : '🎵';
-      label.textContent = playing ? 'Dora Theme: On' : 'Dora Theme: Off';
+      musicBtnEl.classList.toggle('playing', playing);
+      icon.textContent = playing ? '🔊' : '🔇';
     }
 
     function startDoraMusic() {
@@ -1157,7 +1183,7 @@
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    // ================= TANDA TANGAN & NOTES (SUPABASE + LOCAL IDENTITY) =================
+    // ================= TANDA TANGAN & NOTES =================
     const LOCAL_GUESTS_KEY = 'solummies_2026_guests_cache';
     const LOCAL_ANON_KEY = 'solummies_2026_anon_cache';
     const MY_NAME_KEY = 'solummies_2026_my_name';
@@ -1365,7 +1391,6 @@
       if (e.key === 'Enter') signInvitation();
     });
 
-    // ================= PESAN ANONIM + HAPUS NOTE SENDIRI =================
     function renderAnonMessages() {
       const wall = document.getElementById('messagesWall');
       wall.innerHTML = '';
