@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's be Solum the Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --sky-top: #5ec8f8;
+      --sky-bottom: #bceaff;
+      --grass-green: #58b947;
+      --grass-dark: #3b8e2e;
+      --dora-orange: #ff6b2b;
+      --dora-pink: #ff2e93;
+      --dora-purple: #8e24aa;
+      --dora-yellow: #ffd426;
+      --parchment-light: #f9eccf;
+      --parchment-mid: #edd4a4;
+      --parchment-edge: #c79c59;
+      --wood-light: #b8743b;
+      --wood-mid: #8b4c1e;
+      --wood-dark: #4e260b;
+      --text-dark: #3b2314;
+      --text-muted: #6e4e37;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.85) 0 38px, transparent 40px),
+        radial-gradient(circle at 23% 13%, rgba(255, 255, 255, 0.85) 0 46px, transparent 48px),
+        radial-gradient(circle at 29% 15%, rgba(255, 255, 255, 0.85) 0 34px, transparent 36px),
+        radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.8) 0 42px, transparent 44px),
+        radial-gradient(circle at 84% 19%, rgba(255, 255, 255, 0.8) 0 32px, transparent 34px),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 65%, #9be370 65%, var(--grass-green) 100%);
+      background-attachment: fixed;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 14px 56px;
+      overflow-x: hidden;
+    }
+
+    /* ================= TOMBOL BACKSOUND DORA ================= */
+    .music-toggle-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--dora-yellow);
+      color: var(--dora-purple);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 #c99a00, 0 8px 16px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .music-toggle-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .music-toggle-btn.playing {
+      background: var(--dora-pink);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #ad1457, 0 8px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ================= GULUNGAN PERKAMEN REALISTIS ================= */
+    .scroll-scene {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .wooden-roller {
+      width: 100%;
+      max-width: 590px;
+      height: 36px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: max-width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scroll-scene.closed .wooden-roller {
+      max-width: 390px;
+    }
+
+    .paper-roll-cylinder {
+      width: 88%;
+      height: 34px;
+      border-radius: 14px;
+      background: linear-gradient(
+        180deg,
+        #b88946 0%,
+        #f7e7c4 24%,
+        #fff6e3 42%,
+        #dfc088 75%,
+        #8f6127 100%
+      );
+      box-shadow:
+        0 8px 16px rgba(59, 35, 20, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.7),
+        inset 0 -4px 8px rgba(92, 53, 18, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    .wood-knob {
+      width: 34px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 55%, var(--wood-dark) 100%);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .wood-knob.left {
+      border-radius: 8px 0 0 8px;
+      margin-right: -4px;
+    }
+
+    .wood-knob.right {
+      border-radius: 0 8px 8px 0;
+      margin-left: -4px;
+    }
+
+    .wood-knob::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      width: 10px;
+      height: 30px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #c98549, #6b3610);
+    }
+    .wood-knob.left::after { left: 4px; }
+    .wood-knob.right::after { right: 4px; }
+
+    /* ================= LEMBARAN KERTAS PERKAMEN ================= */
+    .parchment-sheet {
+      width: 85%;
+      max-width: 510px;
+      margin: -10px 0;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 251, 240, 0.92) 35%, rgba(235, 205, 152, 0.85) 85%, rgba(196, 150, 84, 0.95) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(139, 90, 43, 0.03) 0px,
+          rgba(139, 90, 43, 0.03) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+      box-shadow:
+        inset 16px 0 24px -12px rgba(125, 81, 33, 0.45),
+        inset -16px 0 24px -12px rgba(125, 81, 33, 0.45),
+        inset 0 18px 20px -10px rgba(78, 38, 11, 0.45),
+        inset 0 -18px 20px -10px rgba(78, 38, 11, 0.45),
+        0 20px 40px rgba(45, 25, 10, 0.28);
+      border-left: 2px solid #b88946;
+      border-right: 2px solid #b88946;
+      position: relative;
+      overflow: hidden;
+      transition:
+        width 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scroll-scene.closed .parchment-sheet {
+      width: 340px;
+      max-width: 90vw;
+    }
+
+    /* ================= TAMPILAN COVER ================= */
+    .cover-stage {
+      padding: 34px 22px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .scroll-scene.opened .cover-stage {
+      display: none;
+    }
+
+    .characters-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .char-svg {
+      filter: drop-shadow(0 6px 10px rgba(78, 38, 11, 0.22));
+      animation: bounceChar 2.2s ease-in-out infinite;
+    }
+
+    .char-svg.boots {
+      animation-delay: 0.35s;
+    }
+
+    @keyframes bounceChar {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    .dora-title-cover {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--dora-yellow);
+      -webkit-text-stroke: 2px #5c1d78;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #5c1d78, 0 8px 14px rgba(0, 0, 0, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .dora-title-cover span {
+      display: block;
+      color: var(--dora-orange);
+      font-size: 2.3rem;
+    }
+
+    .join-cover-btn {
+      background: linear-gradient(180deg, #ff8947 0%, var(--dora-orange) 100%);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 12px 42px;
+      border-radius: 999px;
+      border: 4px solid #fffdf5;
+      box-shadow: 0 6px 0 #b83d09, 0 12px 22px rgba(184, 61, 9, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      animation: pulseJoin 1.7s infinite;
+    }
+
+    .join-cover-btn:hover {
+      transform: scale(1.07);
+    }
+
+    @keyframes pulseJoin {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* ================= TAMPILAN ISI UNDANGAN ================= */
+    .unrolled-content {
+      display: none;
+      padding: 32px 22px 30px;
+      animation: unrollReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scroll-scene.opened .unrolled-content {
+      display: block;
+    }
+
+    @keyframes unrollReveal {
+      0% {
+        opacity: 0;
+        clip-path: inset(48% 0 48% 0);
+      }
+      100% {
+        opacity: 1;
+        clip-path: inset(0% 0 0% 0);
+      }
+    }
+
+    .header-duo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .top-pill {
+      display: inline-block;
+      background: var(--dora-pink);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 16px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 #ad1457;
+      letter-spacing: 0.05em;
+    }
+
+    .main-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.35rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--dora-yellow);
+      -webkit-text-stroke: 2px #5c1d78;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #5c1d78;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      font-weight: 500;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    /* Countdown */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .time-box {
+      background: var(--dora-orange);
+      border: 2.5px solid #fffaf0;
+      border-radius: 18px;
+      padding: 11px 4px;
+      text-align: center;
+      box-shadow: 0 4px 0 #b83d09;
+    }
+
+    .time-box:nth-child(even) {
+      background: var(--dora-purple);
+      box-shadow: 0 4px 0 #561269;
+    }
+
+    .time-box .num {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .time-box .label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffe999;
+    }
+
+    /* Detail Info */
+    .details-card {
+      background: rgba(255, 253, 245, 0.85);
+      border: 2.5px dashed var(--dora-orange);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detail-row span:first-child {
+      font-weight: 700;
+      color: var(--dora-purple);
+    }
+
+    .detail-row span:last-child {
+      color: var(--text-dark);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Peta Interaktif Satellite & Link Kecil di Kanan Atas */
+    .map-section {
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      color: var(--dora-purple);
+    }
+
+    .gmaps-inline-link {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--dora-orange);
+      text-decoration: none;
+      background: rgba(255, 253, 245, 0.9);
+      border: 1.5px solid var(--dora-orange);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .gmaps-inline-link:hover {
+      background: var(--dora-orange);
+      color: #ffffff;
+    }
+
+    .map-container {
+      width: 100%;
+      height: 215px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #fffdf5;
+      box-shadow: 0 6px 16px rgba(78, 38, 11, 0.2);
+      z-index: 1;
+    }
+
+    /* Signature Section */
+    .signature-section {
+      background: rgba(255, 252, 240, 0.9);
+      border: 2.5px solid var(--dora-yellow);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .sig-prompt {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      color: var(--dora-purple);
+      margin-bottom: 12px;
+    }
+
+    .sig-input-wrapper {
+      max-width: 290px;
+      margin: 0 auto 14px;
+    }
+
+    .sig-input {
+      width: 100%;
+      border: none;
+      border-bottom: 2.5px dashed var(--dora-orange);
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: var(--dora-purple);
+      text-align: center;
+      padding: 4px 10px;
+      outline: none;
+    }
+
+    .sig-input::placeholder {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #a18267;
+    }
+
+    .sig-input:disabled {
+      opacity: 0.8;
+      border-bottom-style: solid;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .sign-btn {
+      background: var(--dora-pink);
+      color: #fff;
+      border: 2.5px solid #fff;
+      padding: 10px 30px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #ad1457;
+      transition: transform 0.15s;
+    }
+
+    .sign-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .delete-sig-btn {
+      background: #ffe3e3;
+      color: #c92a2a;
+      border: 1.5px solid #ffa8a8;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .limit-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Cap Stempel SIGNED! */
+    .signed-stamp {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 3.5px solid #e53935;
+      color: #e53935;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      padding: 4px 11px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: scale(2.4) rotate(-12deg);
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.94);
+      z-index: 2;
+    }
+
+    .signed-stamp.stamped {
+      animation: stampSlam 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.5) rotate(-12deg); }
+      70% { opacity: 1; transform: scale(0.92) rotate(-12deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+    }
+
+    /* Floating Bubbles Box */
+    .bubbles-section {
+      margin-bottom: 22px;
+    }
+
+    .count-badge {
+      background: var(--grass-green);
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .bubbles-box {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: linear-gradient(180deg, #dff4ff 0%, #e8f8df 100%);
+      border: 3px solid #fffdf5;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 12px rgba(59, 35, 20, 0.1);
+    }
+
+    .empty-bubbles-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0 20px;
+      pointer-events: none;
+    }
+
+    .bubble {
+      position: absolute;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2.5px solid var(--dora-orange);
+      color: var(--dora-purple);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.84rem;
+      box-shadow: 0 5px 12px rgba(78, 38, 11, 0.14);
+      white-space: nowrap;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: floatAround var(--dur, 6s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .bubble.mine {
+      background: var(--dora-yellow);
+      border-color: var(--dora-pink);
+    }
+
+    .bubble .remove-x {
+      background: #e53935;
+      color: #fff;
+      border: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes floatAround {
+      0% { transform: translate(0px, 0px) rotate(-2deg); }
+      50% { transform: translate(var(--tx, 14px), var(--ty, -14px)) rotate(2deg); }
+      100% { transform: translate(calc(var(--tx, 14px) * -0.7), calc(var(--ty, -14px) * 0.6)) rotate(-1deg); }
+    }
+
+    /* Pesan Anonim */
+    .anon-section {
+      border-top: 2.5px dashed #c79c59;
+      padding-top: 20px;
+    }
+
+    .anon-box {
+      background: rgba(255, 253, 245, 0.88);
+      border-radius: 20px;
+      padding: 15px;
+      border: 2.5px solid var(--dora-purple);
+    }
+
+    .anon-textarea {
+      width: 100%;
+      min-height: 74px;
+      border: 2px solid #e1bee7;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 10px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      resize: none;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .anon-textarea:focus {
+      border-color: var(--dora-pink);
+    }
+
+    .anon-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .anon-tag {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .send-anon-btn {
+      background: var(--dora-orange);
+      color: #ffffff;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b83d09;
+      transition: transform 0.15s;
+    }
+
+    .send-anon-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .messages-wall {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .empty-msg-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 12px;
+    }
+
+    .sticky-note {
+      background: #fff9db;
+      border-left: 5px solid var(--dora-orange);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      color: var(--text-dark);
+      line-height: 1.5;
+      box-shadow: 0 3px 8px rgba(78, 38, 11, 0.08);
+    }
+
+    .sticky-note:nth-child(even) {
+      background: #f3e5f5;
+      border-left-color: var(--dora-purple);
+    }
+
+    .sticky-meta {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--dora-purple);
+      margin-bottom: 3px;
+    }
+
+    .made-by-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      color: var(--dora-purple);
+      letter-spacing: 0.03em;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOMBOL BACKSOUND DORA -->
+  <button class="music-toggle-btn" id="musicToggleBtn" type="button" onclick="toggleDoraMusic()">
+    <span id="musicIcon">🎵</span>
+    <span id="musicLabel">Dora Theme: Off</span>
+  </button>
+
+  <audio id="doraAudio" src="lagu-dora.mp3" loop preload="auto"></audio>
+
+  <!-- ADEGAN GULUNGAN PERKAMEN REALISTIS -->
+  <div class="scroll-scene closed" id="scrollScene">
+    
+    <!-- KAYU GULUNGAN ATAS -->
+    <div class="wooden-roller">
+      <div class="wood-knob left"></div>
+      <div class="paper-roll-cylinder"></div>
+      <div class="wood-knob right"></div>
+    </div>
+
+    <!-- LEMBARAN KERTAS PERKAMEN -->
+    <div class="parchment-sheet">
+      
+      <!-- 1. TAMPILAN COVER (DORA & BOOTS + TOMBOL JOIN) -->
+      <div class="cover-stage" id="coverStage">
+        <div class="characters-row">
+          <svg class="char-svg" width="96" height="106" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="26" y="64" width="68" height="44" rx="18" fill="#8E24AA" stroke="#4A148C" stroke-width="3"/>
+            <rect x="44" y="76" width="32" height="22" rx="8" fill="#BA68C8"/>
+            <path d="M24 52C24 26 42 14 60 14C78 14 96 26 96 52C98 66 90 74 82 72H38C30 74 22 66 24 52Z" fill="#4E2A14" stroke="#2D1609" stroke-width="3"/>
+            <circle cx="60" cy="48" r="24" fill="#E09F67" stroke="#2D1609" stroke-width="2.5"/>
+            <path d="M38 40C44 26 76 26 82 40C72 34 65 36 60 32C55 36 48 34 38 40Z" fill="#4E2A14"/>
+            <ellipse cx="51" cy="48" rx="4.5" ry="5.5" fill="#2D1609"/>
+            <circle cx="52.5" cy="46.5" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="69" cy="48" rx="4.5" ry="5.5" fill="#2D1609"/>
+            <circle cx="70.5" cy="46.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="44" cy="54" r="3.5" fill="#FF8A80" opacity="0.65"/>
+            <circle cx="76" cy="54" r="3.5" fill="#FF8A80" opacity="0.65"/>
+            <path d="M51 57C55 63 65 63 69 57" stroke="#2D1609" stroke-width="3" stroke-linecap="round"/>
+            <path d="M38 74H82L88 106H32L38 74Z" fill="#FF2E93" stroke="#2D1609" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="36" y="104" width="48" height="16" rx="6" fill="#FF6B2B" stroke="#2D1609" stroke-width="3"/>
+            <path d="M36 80L20 66" stroke="#E09F67" stroke-width="9" stroke-linecap="round"/>
+            <path d="M84 80L100 66" stroke="#E09F67" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+
+          <svg class="char-svg boots" width="84" height="98" viewBox="0 0 110 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M76 92C96 88 102 68 90 60" stroke="#42A5F5" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="30" cy="44" r="11" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/>
+            <circle cx="30" cy="44" r="6" fill="#FFCCBC"/>
+            <circle cx="80" cy="44" r="11" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/>
+            <circle cx="80" cy="44" r="6" fill="#FFCCBC"/>
+            <circle cx="55" cy="44" r="22" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/>
+            <path d="M48 22L55 12L62 22" fill="#42A5F5" stroke="#1565C0" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="55" cy="49" rx="16" ry="13" fill="#FFE0B2"/>
+            <circle cx="49" cy="43" r="3.5" fill="#1A237E"/>
+            <circle cx="61" cy="43" r="3.5" fill="#1A237E"/>
+            <path d="M47 52C51 57 59 57 63 52" stroke="#1A237E" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="55" cy="84" rx="20" ry="22" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/>
+            <ellipse cx="55" cy="85" rx="12" ry="14" fill="#FFD426"/>
+            <rect x="34" y="102" width="16" height="14" rx="6" fill="#E53935" stroke="#B71C1C" stroke-width="2.5"/>
+            <rect x="60" y="102" width="16" height="14" rx="6" fill="#E53935" stroke="#B71C1C" stroke-width="2.5"/>
+          </svg>
+        </div>
+
+        <h1 class="dora-title-cover">
+          Let's be
+          <span>Solum the Explorer</span>
+        </h1>
+
+        <button class="join-cover-btn" type="button" onclick="unrollScroll()">JOIN</button>
+      </div>
+
+      <!-- 2. ISI PAPAN UNDANGAN SETELAH GULUNGAN TERBUKA -->
+      <div class="unrolled-content" id="unrolledContent">
+        <div class="header-duo">
+          <div class="top-pill">✦ #SolumMuncak! ✦</div>
+        </div>
+        <h1 class="main-title">Solummies 2026</h1>
+        <p class="subtitle">
+          Dear keluarga KECIL solum tercinta, yuk kita kumpul bareng dan bikin memori indah sebelum kita demis :') Jangan lupa tanda tangan di bawah ya!
+        </p>
+
+        <!-- Countdown menuju 21 Desember 2026 -->
+        <div class="countdown-grid">
+          <div class="time-box">
+            <span class="num" id="days">00</span>
+            <span class="label">Hari</span>
+          </div>
+          <div class="time-box">
+            <span class="num" id="hours">00</span>
+            <span class="label">Jam</span>
+          </div>
+          <div class="time-box">
+            <span class="num" id="minutes">00</span>
+            <span class="label">Menit</span>
+          </div>
+          <div class="time-box">
+            <span class="num" id="seconds">00</span>
+            <span class="label">Detik</span>
+          </div>
+        </div>
+
+        <!-- Detail Tanggal & Lokasi -->
+        <div class="details-card">
+          <div class="detail-row">
+            <span>📅 Tanggal</span>
+            <span>21 – 22 Desember 2026</span>
+          </div>
+          <div class="detail-row">
+            <span>📍 Lokasi</span>
+            <span>Puncak</span>
+          </div>
+        </div>
+
+        <!-- Peta Interaktif Basemap Satellite + Link Kecil Sejajar "Peta" -->
+        <div class="map-section">
+          <div class="section-header">
+            <span>🛰️ Peta</span>
+            <a
+              class="gmaps-inline-link"
+              href="https://www.google.com/maps/search/?api=1&query=-6.6895,106.9935"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              🗺️ nih biar ga tersesat!
+            </a>
+          </div>
+          <div id="puncakMap" class="map-container"></div>
+        </div>
+
+        <!-- Tanda Tangan (Maksimal 1 nama + opsi hapus) -->
+        <div class="signature-section">
+          <div class="signed-stamp" id="signedStamp">SIGNED! ✓</div>
+          <p class="sig-prompt">Tanda tangan untuk menyetujui keikutsertaan</p>
+
+          <div class="sig-input-wrapper">
+            <input
+              type="text"
+              id="nameInput"
+              class="sig-input"
+              placeholder="Tulis nama kamu di sini..."
+              maxlength="22"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="btn-group">
+            <button class="sign-btn" id="signBtn" onclick="signInvitation()">Join!</button>
+            <button class="delete-sig-btn" id="deleteSigBtn" onclick="removeMySignature()">Hapus / Ganti Nama</button>
+          </div>
+          <p class="limit-note" id="limitNote">*1 orang hanya bisa mengisi 1 nama ya!</p>
+        </div>
+
+        <!-- Floating Bubbles Box (Kosong di awal) -->
+        <div class="bubbles-section">
+          <div class="section-header">
+            <span>🎈 Solummies yang Ikut</span>
+            <span class="count-badge" id="guestCount">0 hadir</span>
+          </div>
+          <div class="bubbles-box" id="bubblesBox"></div>
+        </div>
+
+        <!-- Pesan Anonim untuk Solummies Tercinta (Kosong di awal) -->
+        <div class="anon-section">
+          <div class="section-header">
+            <span>💌 Pesan untuk Solummies Tercinta</span>
+            <span class="count-badge">Anonim</span>
+          </div>
+          <div class="anon-box">
+            <textarea
+              id="anonInput"
+              class="anon-textarea"
+              placeholder="Tulis pesan manis, harapan, atau unek-unek lucu buat Solummies 2026... (identitas aman, 100% anonim!)"
+              maxlength="220"
+            ></textarea>
+            <div class="anon-footer">
+              <span class="anon-tag">🕵️‍♂️ Pengirim dirahasiakan</span>
+              <button class="send-anon-btn" onclick="sendAnonMessage()">Kirim Pesan ✨</button>
+            </div>
+          </div>
+
+          <div class="messages-wall" id="messagesWall"></div>
+        </div>
+
+        <footer class="made-by-footer">
+          made with love by mamah solum 💛
+        </footer>
+      </div>
+
+    </div>
+
+    <!-- KAYU GULUNGAN BAWAH -->
+    <div class="wooden-roller">
+      <div class="wood-knob left"></div>
+      <div class="paper-roll-cylinder"></div>
+      <div class="wood-knob right"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= BACKSOUND DORA (MP3 + SYNTH FALLBACK) =================
+    let isMusicPlaying = false;
+    let synthTimer = null;
+    let audioCtx = null;
+
+    const doraNotes = [
+      { f: 523.25, d: 0.16 },
+      { f: 659.25, d: 0.16 },
+      { f: 783.99, d: 0.24 },
+      { f: 659.25, d: 0.16 },
+      { f: 880.00, d: 0.22 },
+      { f: 783.99, d: 0.30 },
+      { f: 659.25, d: 0.16 },
+      { f: 587.33, d: 0.16 },
+      { f: 523.25, d: 0.34 }
+    ];
+
+    function playSynthLoop() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      let step = 0;
+      function triggerNote() {
+        if (!isMusicPlaying) return;
+        const note = doraNotes[step % doraNotes.length];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note.f, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + note.d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + note.d);
+        step++;
+        synthTimer = setTimeout(triggerNote, note.d * 1000 + 35);
+      }
+      triggerNote();
+    }
+
+    function stopSynthLoop() {
+      if (synthTimer) {
+        clearTimeout(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    function setMusicUI(playing) {
+      isMusicPlaying = playing;
+      const btn = document.getElementById('musicToggleBtn');
+      const icon = document.getElementById('musicIcon');
+      const label = document.getElementById('musicLabel');
+      btn.classList.toggle('playing', playing);
+      icon.textContent = playing ? '🎶' : '🎵';
+      label.textContent = playing ? 'Dora Theme: On' : 'Dora Theme: Off';
+    }
+
+    function startDoraMusic() {
+      const audioEl = document.getElementById('doraAudio');
+      setMusicUI(true);
+      if (audioEl && audioEl.getAttribute('src')) {
+        audioEl.play().then(() => {
+          stopSynthLoop();
+        }).catch(() => {
+          playSynthLoop();
+        });
+      } else {
+        playSynthLoop();
+      }
+    }
+
+    function stopDoraMusic() {
+      const audioEl = document.getElementById('doraAudio');
+      if (audioEl) audioEl.pause();
+      stopSynthLoop();
+      setMusicUI(false);
+    }
+
+    function toggleDoraMusic() {
+      if (isMusicPlaying) {
+        stopDoraMusic();
+      } else {
+        startDoraMusic();
+      }
+    }
+
+    // ================= BUKA GULUNGAN =================
+    let mapInitialized = false;
+
+    function unrollScroll() {
+      const scene = document.getElementById('scrollScene');
+      scene.classList.remove('closed');
+      scene.classList.add('opened');
+
+      startDoraMusic();
+
+      setTimeout(() => {
+        initSatelliteMap();
+      }, 250);
+    }
+
+    // ================= PETA INTERAKTIF SATELLITE (PUNCAK) =================
+    const PUNCAK_COORDS = [-6.6895, 106.9935];
+
+    function initSatelliteMap() {
+      if (mapInitialized) {
+        puncakMapInstance.invalidateSize();
+        return;
+      }
+      mapInitialized = true;
+
+      window.puncakMapInstance = L.map('puncakMap', {
+        center: PUNCAK_COORDS,
+        zoom: 12,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18
+      }).addTo(window.puncakMapInstance);
+
+      L.marker(PUNCAK_COORDS)
+        .addTo(window.puncakMapInstance)
+        .bindPopup('<b>Solummies 2026</b><br>Puncak')
+        .openPopup();
+    }
+
+    // ================= COUNTDOWN =================
+    const targetDate = new Date('2026-12-21T09:00:00').getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) return;
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // ================= TANDA TANGAN =================
+    const GUESTS_KEY = 'solummies_2026_guests_explorer_v2';
+    const MY_NAME_KEY = 'solummies_2026_my_name_explorer_v2';
+
+    let guests = JSON.parse(localStorage.getItem(GUESTS_KEY)) || [];
+    let mySignedName = localStorage.getItem(MY_NAME_KEY) || '';
+
+    function syncSignatureUI() {
+      const input = document.getElementById('nameInput');
+      const signBtn = document.getElementById('signBtn');
+      const deleteBtn = document.getElementById('deleteSigBtn');
+      const stamp = document.getElementById('signedStamp');
+      const limitNote = document.getElementById('limitNote');
+
+      if (mySignedName) {
+        input.value = mySignedName;
+        input.disabled = true;
+        signBtn.style.display = 'none';
+        deleteBtn.style.display = 'inline-block';
+        stamp.classList.add('stamped');
+        limitNote.textContent = 'Kamu sudah terdaftar! Klik "Hapus / Ganti Nama" kalau salah ketik.';
+      } else {
+        input.value = '';
+        input.disabled = false;
+        signBtn.style.display = 'inline-block';
+        deleteBtn.style.display = 'none';
+        stamp.classList.remove('stamped');
+        limitNote.textContent = '*1 orang hanya bisa mengisi 1 nama ya!';
+      }
+    }
+
+    function renderAllBubbles() {
+      const box = document.getElementById('bubblesBox');
+      box.innerHTML = '';
+
+      if (guests.length === 0) {
+        const emptyHint = document.createElement('p');
+        emptyHint.className = 'empty-bubbles-hint';
+        emptyHint.textContent = 'Belum ada yang tanda tangan nih, yuk jadi yang pertama! ✨';
+        box.appendChild(emptyHint);
+        document.getElementById('guestCount').textContent = '0 hadir';
+        return;
+      }
+
+      guests.forEach((name) => {
+        const isMine = mySignedName && name.toLowerCase() === mySignedName.toLowerCase();
+        const bubble = document.createElement('div');
+        bubble.className = isMine ? 'bubble mine' : 'bubble';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = isMine ? `⭐ ${name}` : `🧭 ${name}`;
+        bubble.appendChild(labelSpan);
+
+        if (isMine) {
+          const delX = document.createElement('button');
+          delX.className = 'remove-x';
+          delX.title = 'Hapus nama kamu';
+          delX.textContent = '×';
+          delX.onclick = removeMySignature;
+          bubble.appendChild(delX);
+        }
+
+        const topPos = Math.floor(Math.random() * 68) + 10;
+        const leftPos = Math.floor(Math.random() * 60) + 6;
+        const tx = (Math.random() * 26 - 13).toFixed(1) + 'px';
+        const ty = (Math.random() * 26 - 13).toFixed(1) + 'px';
+        const dur = (Math.random() * 3 + 4.5).toFixed(1) + 's';
+        const delay = (Math.random() * -4).toFixed(1) + 's';
+
+        bubble.style.top = `${topPos}%`;
+        bubble.style.left = `${leftPos}%`;
+        bubble.style.setProperty('--tx', tx);
+        bubble.style.setProperty('--ty', ty);
+        bubble.style.setProperty('--dur', dur);
+        bubble.style.setProperty('--delay', delay);
+
+        box.appendChild(bubble);
+      });
+
+      document.getElementById('guestCount').textContent = `${guests.length} hadir`;
+    }
+
+    function signInvitation() {
+      if (mySignedName) return;
+
+      const input = document.getElementById('nameInput');
+      const rawName = input.value.trim();
+
+      if (!rawName) {
+        input.focus();
+        return;
+      }
+
+      mySignedName = rawName;
+      guests.push(rawName);
+
+      localStorage.setItem(MY_NAME_KEY, mySignedName);
+      localStorage.setItem(GUESTS_KEY, JSON.stringify(guests));
+
+      syncSignatureUI();
+      renderAllBubbles();
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 65,
+          spread: 75,
+          origin: { y: 0.7 },
+          colors: ['#ff6b2b', '#ffd426', '#8e24aa', '#ff2e93', '#58b947']
+        });
+      }
+    }
+
+    function removeMySignature() {
+      if (!mySignedName) return;
+
+      guests = guests.filter((g) => g.toLowerCase() !== mySignedName.toLowerCase());
+      mySignedName = '';
+
+      localStorage.removeItem(MY_NAME_KEY);
+      localStorage.setItem(GUESTS_KEY, JSON.stringify(guests));
+
+      syncSignatureUI();
+      renderAllBubbles();
+    }
+
+    document.getElementById('nameInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') signInvitation();
+    });
+
+    // ================= PESAN ANONIM =================
+    const ANON_KEY = 'solummies_2026_anon_msgs_explorer_v2';
+    let anonMessages = JSON.parse(localStorage.getItem(ANON_KEY)) || [];
+
+    function renderAnonMessages() {
+      const wall = document.getElementById('messagesWall');
+      wall.innerHTML = '';
+
+      if (anonMessages.length === 0) {
+        const emptyMsg = document.createElement('p');
+        emptyMsg.className = 'empty-msg-hint';
+        emptyMsg.textContent = 'Belum ada pesan anonim. Kirim pesan pertama buat Solummies yuk! 💌';
+        wall.appendChild(emptyMsg);
+        return;
+      }
+
+      anonMessages.slice().reverse().forEach((msg) => {
+        const note = document.createElement('div');
+        note.className = 'sticky-note';
+
+        const meta = document.createElement('span');
+        meta.className = 'sticky-meta';
+        meta.textContent = 'From: Secret Solummie 💌';
+
+        const text = document.createElement('p');
+        text.textContent = msg;
+
+        note.appendChild(meta);
+        note.appendChild(text);
+        wall.appendChild(note);
+      });
+    }
+
+    function sendAnonMessage() {
+      const textarea = document.getElementById('anonInput');
+      const val = textarea.value.trim();
+      if (!val) {
+        textarea.focus();
+        return;
+      }
+
+      anonMessages.push(val);
+      localStorage.setItem(ANON_KEY, JSON.stringify(anonMessages));
+      textarea.value = '';
+      renderAnonMessages();
+    }
+
+    syncSignatureUI();
+    renderAllBubbles();
+    renderAnonMessages();
+  </script>
+</body>
+</html>
