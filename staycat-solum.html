@@ -719,7 +719,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 210px;
+      max-height: 230px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -747,12 +747,35 @@
       border-left-color: var(--dora-purple);
     }
 
+    .sticky-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .sticky-meta {
-      display: block;
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--dora-purple);
-      margin-bottom: 3px;
+    }
+
+    .delete-note-btn {
+      background: #ffe3e3;
+      color: #c92a2a;
+      border: 1px solid #ffa8a8;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .delete-note-btn:hover {
+      background: #ffc9c9;
     }
 
     .made-by-footer {
@@ -774,7 +797,7 @@
     <span id="musicLabel">Dora Theme: Off</span>
   </button>
 
-  <audio id="doraAudio" src="lagu-dora.mp3" loop preload="auto"></audio>
+  <audio id="doraAudio" src="dora-theme.mp3" loop preload="auto"></audio>
 
   <div class="scroll-scene closed" id="scrollScene">
     <div class="wooden-roller">
@@ -957,7 +980,7 @@
     const GUESTS_TABLE = 'solummies_guests';
     const ANON_TABLE = 'solummies_anon_messages';
 
-   const supabaseConfigured =
+    const supabaseConfigured =
       SUPABASE_URL.startsWith('https://') &&
       !SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
       SUPABASE_ANON_KEY.length > 20 &&
@@ -1134,16 +1157,18 @@
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    // ================= TANDA TANGAN (SUPABASE + LOCAL IDENTITY) =================
+    // ================= TANDA TANGAN & NOTES (SUPABASE + LOCAL IDENTITY) =================
     const LOCAL_GUESTS_KEY = 'solummies_2026_guests_cache';
     const LOCAL_ANON_KEY = 'solummies_2026_anon_cache';
     const MY_NAME_KEY = 'solummies_2026_my_name';
     const MY_GUEST_ID_KEY = 'solummies_2026_my_guest_id';
+    const MY_ANON_IDS_KEY = 'solummies_2026_my_anon_ids';
 
     let guests = JSON.parse(localStorage.getItem(LOCAL_GUESTS_KEY)) || [];
     let anonMessages = JSON.parse(localStorage.getItem(LOCAL_ANON_KEY)) || [];
     let mySignedName = localStorage.getItem(MY_NAME_KEY) || '';
     let myGuestId = localStorage.getItem(MY_GUEST_ID_KEY) || '';
+    let myAnonIds = JSON.parse(localStorage.getItem(MY_ANON_IDS_KEY)) || [];
 
     async function fetchGuestsFromCloud() {
       if (!supabaseConfigured) return;
@@ -1340,7 +1365,7 @@
       if (e.key === 'Enter') signInvitation();
     });
 
-    // ================= PESAN ANONIM (SUPABASE) =================
+    // ================= PESAN ANONIM + HAPUS NOTE SENDIRI =================
     function renderAnonMessages() {
       const wall = document.getElementById('messagesWall');
       wall.innerHTML = '';
@@ -1355,17 +1380,33 @@
 
       anonMessages.forEach((item) => {
         const msg = typeof item === 'string' ? item : item.message;
+        const noteId = typeof item === 'object' ? String(item.id) : '';
+        const isMyNote = noteId && myAnonIds.includes(noteId);
+
         const note = document.createElement('div');
         note.className = 'sticky-note';
 
+        const header = document.createElement('div');
+        header.className = 'sticky-header';
+
         const meta = document.createElement('span');
         meta.className = 'sticky-meta';
-        meta.textContent = 'From: Secret Solummie 💌';
+        meta.textContent = isMyNote ? 'From: Secret Solummie (Kamu) 💌' : 'From: Secret Solummie 💌';
+        header.appendChild(meta);
+
+        if (isMyNote) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-note-btn';
+          delBtn.textContent = 'Hapus';
+          delBtn.onclick = () => deleteAnonMessage(noteId);
+          header.appendChild(delBtn);
+        }
 
         const text = document.createElement('p');
         text.textContent = msg;
 
-        note.appendChild(meta);
+        note.appendChild(header);
         note.appendChild(text);
         wall.appendChild(note);
       });
@@ -1383,22 +1424,55 @@
 
       if (supabaseConfigured) {
         try {
-          await sbFetch(`${ANON_TABLE}`, {
+          const inserted = await sbFetch(`${ANON_TABLE}`, {
             method: 'POST',
             headers: { Prefer: 'return=representation' },
             body: JSON.stringify({ message: val })
           });
+          if (inserted && inserted[0] && inserted[0].id) {
+            myAnonIds.push(String(inserted[0].id));
+            localStorage.setItem(MY_ANON_IDS_KEY, JSON.stringify(myAnonIds));
+          }
           await fetchAnonFromCloud();
         } catch (err) {
           console.error('Gagal kirim pesan anonim:', err);
-          anonMessages.unshift({ id: Date.now(), message: val });
+          const fallbackId = String(Date.now());
+          myAnonIds.push(fallbackId);
+          localStorage.setItem(MY_ANON_IDS_KEY, JSON.stringify(myAnonIds));
+          anonMessages.unshift({ id: fallbackId, message: val });
           renderAnonMessages();
         }
       } else {
-        anonMessages.unshift({ id: Date.now(), message: val });
+        const localId = String(Date.now());
+        myAnonIds.push(localId);
+        localStorage.setItem(MY_ANON_IDS_KEY, JSON.stringify(myAnonIds));
+        anonMessages.unshift({ id: localId, message: val });
         localStorage.setItem(LOCAL_ANON_KEY, JSON.stringify(anonMessages));
         renderAnonMessages();
       }
+    }
+
+    async function deleteAnonMessage(noteId) {
+      if (!noteId) return;
+
+      myAnonIds = myAnonIds.filter((id) => id !== String(noteId));
+      localStorage.setItem(MY_ANON_IDS_KEY, JSON.stringify(myAnonIds));
+
+      if (supabaseConfigured) {
+        try {
+          await sbFetch(`${ANON_TABLE}?id=eq.${encodeURIComponent(noteId)}`, {
+            method: 'DELETE'
+          });
+          await fetchAnonFromCloud();
+          return;
+        } catch (err) {
+          console.error('Gagal hapus pesan anonim:', err);
+        }
+      }
+
+      anonMessages = anonMessages.filter((item) => String(item.id) !== String(noteId));
+      localStorage.setItem(LOCAL_ANON_KEY, JSON.stringify(anonMessages));
+      renderAnonMessages();
     }
 
     syncSignatureUI();
