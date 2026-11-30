@@ -56,7 +56,6 @@
       overflow-x: hidden;
     }
 
-    /* ================= TOMBOL BACKSOUND DORA ================= */
     .music-toggle-btn {
       position: fixed;
       top: 16px;
@@ -88,7 +87,6 @@
       box-shadow: 0 4px 0 #ad1457, 0 8px 16px rgba(0, 0, 0, 0.18);
     }
 
-    /* ================= GULUNGAN PERKAMEN REALISTIS ================= */
     .scroll-scene {
       width: 100%;
       max-width: 620px;
@@ -166,7 +164,6 @@
     .wood-knob.left::after { left: 4px; }
     .wood-knob.right::after { right: 4px; }
 
-    /* ================= LEMBARAN KERTAS PERKAMEN ================= */
     .parchment-sheet {
       width: 85%;
       max-width: 510px;
@@ -200,7 +197,6 @@
       max-width: 90vw;
     }
 
-    /* ================= TAMPILAN COVER ================= */
     .cover-stage {
       padding: 34px 22px 36px;
       display: flex;
@@ -279,7 +275,6 @@
       50% { transform: scale(1.06); }
     }
 
-    /* ================= TAMPILAN ISI UNDANGAN ================= */
     .unrolled-content {
       display: none;
       padding: 32px 22px 30px;
@@ -344,7 +339,6 @@
       margin-bottom: 22px;
     }
 
-    /* Countdown */
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -382,7 +376,6 @@
       color: #ffe999;
     }
 
-    /* Detail Info */
     .details-card {
       background: rgba(255, 253, 245, 0.85);
       border: 2.5px dashed var(--dora-orange);
@@ -413,7 +406,6 @@
       text-align: right;
     }
 
-    /* Peta Interaktif Satellite & Link Kecil di Kanan Atas */
     .map-section {
       margin-bottom: 22px;
     }
@@ -458,7 +450,6 @@
       z-index: 1;
     }
 
-    /* Signature Section */
     .signature-section {
       background: rgba(255, 252, 240, 0.9);
       border: 2.5px solid var(--dora-yellow);
@@ -552,7 +543,6 @@
       margin-top: 10px;
     }
 
-    /* Cap Stempel SIGNED! */
     .signed-stamp {
       position: absolute;
       top: 12px;
@@ -583,7 +573,6 @@
       100% { opacity: 1; transform: scale(1) rotate(-12deg); }
     }
 
-    /* Floating Bubbles Box */
     .bubbles-section {
       margin-bottom: 22px;
     }
@@ -663,7 +652,6 @@
       100% { transform: translate(calc(var(--tx, 14px) * -0.7), calc(var(--ty, -14px) * 0.6)) rotate(-1deg); }
     }
 
-    /* Pesan Anonim */
     .anon-section {
       border-top: 2.5px dashed #c79c59;
       padding-top: 20px;
@@ -781,7 +769,6 @@
 </head>
 <body>
 
-  <!-- TOMBOL BACKSOUND DORA -->
   <button class="music-toggle-btn" id="musicToggleBtn" type="button" onclick="toggleDoraMusic()">
     <span id="musicIcon">🎵</span>
     <span id="musicLabel">Dora Theme: Off</span>
@@ -789,20 +776,14 @@
 
   <audio id="doraAudio" src="lagu-dora.mp3" loop preload="auto"></audio>
 
-  <!-- ADEGAN GULUNGAN PERKAMEN REALISTIS -->
   <div class="scroll-scene closed" id="scrollScene">
-    
-    <!-- KAYU GULUNGAN ATAS -->
     <div class="wooden-roller">
       <div class="wood-knob left"></div>
       <div class="paper-roll-cylinder"></div>
       <div class="wood-knob right"></div>
     </div>
 
-    <!-- LEMBARAN KERTAS PERKAMEN -->
     <div class="parchment-sheet">
-      
-      <!-- 1. TAMPILAN COVER (DORA & BOOTS + TOMBOL JOIN) -->
       <div class="cover-stage" id="coverStage">
         <div class="characters-row">
           <svg class="char-svg" width="96" height="106" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -851,7 +832,6 @@
         <button class="join-cover-btn" type="button" onclick="unrollScroll()">JOIN</button>
       </div>
 
-      <!-- 2. ISI PAPAN UNDANGAN SETELAH GULUNGAN TERBUKA -->
       <div class="unrolled-content" id="unrolledContent">
         <div class="header-duo">
           <div class="top-pill">✦ #SolumMuncak! ✦</div>
@@ -861,7 +841,6 @@
           Dear keluarga KECIL solum tercinta, yuk kita kumpul bareng dan bikin memori indah sebelum kita demis :') Jangan lupa tanda tangan di bawah ya!
         </p>
 
-        <!-- Countdown menuju 21 Desember 2026 -->
         <div class="countdown-grid">
           <div class="time-box">
             <span class="num" id="days">00</span>
@@ -881,7 +860,6 @@
           </div>
         </div>
 
-        <!-- Detail Tanggal & Lokasi -->
         <div class="details-card">
           <div class="detail-row">
             <span>📅 Tanggal</span>
@@ -893,7 +871,6 @@
           </div>
         </div>
 
-        <!-- Peta Interaktif Basemap Satellite + Link Kecil Sejajar "Peta" -->
         <div class="map-section">
           <div class="section-header">
             <span>🛰️ Peta</span>
@@ -909,7 +886,6 @@
           <div id="puncakMap" class="map-container"></div>
         </div>
 
-        <!-- Tanda Tangan (Maksimal 1 nama + opsi hapus) -->
         <div class="signature-section">
           <div class="signed-stamp" id="signedStamp">SIGNED! ✓</div>
           <p class="sig-prompt">Tanda tangan untuk menyetujui keikutsertaan</p>
@@ -932,7 +908,6 @@
           <p class="limit-note" id="limitNote">*1 orang hanya bisa mengisi 1 nama ya!</p>
         </div>
 
-        <!-- Floating Bubbles Box (Kosong di awal) -->
         <div class="bubbles-section">
           <div class="section-header">
             <span>🎈 Solummies yang Ikut</span>
@@ -941,7 +916,6 @@
           <div class="bubbles-box" id="bubblesBox"></div>
         </div>
 
-        <!-- Pesan Anonim untuk Solummies Tercinta (Kosong di awal) -->
         <div class="anon-section">
           <div class="section-header">
             <span>💌 Pesan untuk Solummies Tercinta</span>
@@ -967,20 +941,46 @@
           made with love by mamah solum 💛
         </footer>
       </div>
-
     </div>
 
-    <!-- KAYU GULUNGAN BAWAH -->
     <div class="wooden-roller">
       <div class="wood-knob left"></div>
       <div class="paper-roll-cylinder"></div>
       <div class="wood-knob right"></div>
     </div>
-
   </div>
 
   <script>
-    // ================= BACKSOUND DORA (MP3 + SYNTH FALLBACK) =================
+    // ================= KONFIGURASI SUPABASE =================
+    const SUPABASE_URL = 'https://xircbmehmfjzouppkdqr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpcmNibWVobWZqem91cHBrZHFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc5NTgsImV4cCI6MjExMTYyMzk1OH0.TU_0OXZYcS1Z-QFdF8QJHs_T2nmBhzuCDZDLGBAv1BE';
+    const GUESTS_TABLE = 'solummies_guests';
+    const ANON_TABLE = 'solummies_anon_messages';
+
+   const supabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_ANON_KEY.includes('YOUR-SUPABASE-ANON-KEY');
+
+    async function sbFetch(path, options = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`Supabase error ${res.status}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    // ================= BACKSOUND DORA =================
     let isMusicPlaying = false;
     let synthTimer = null;
     let audioCtx = null;
@@ -1079,13 +1079,14 @@
       scene.classList.add('opened');
 
       startDoraMusic();
+      loadAllCloudData();
 
       setTimeout(() => {
         initSatelliteMap();
       }, 250);
     }
 
-    // ================= PETA INTERAKTIF SATELLITE (PUNCAK) =================
+    // ================= PETA INTERAKTIF SATELLITE =================
     const PUNCAK_COORDS = [-6.6895, 106.9935];
 
     function initSatelliteMap() {
@@ -1118,7 +1119,6 @@
     function updateCountdown() {
       const now = new Date().getTime();
       const diff = targetDate - now;
-
       if (diff <= 0) return;
 
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -1134,12 +1134,45 @@
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
-    // ================= TANDA TANGAN =================
-    const GUESTS_KEY = 'solummies_2026_guests_explorer_v2';
-    const MY_NAME_KEY = 'solummies_2026_my_name_explorer_v2';
+    // ================= TANDA TANGAN (SUPABASE + LOCAL IDENTITY) =================
+    const LOCAL_GUESTS_KEY = 'solummies_2026_guests_cache';
+    const LOCAL_ANON_KEY = 'solummies_2026_anon_cache';
+    const MY_NAME_KEY = 'solummies_2026_my_name';
+    const MY_GUEST_ID_KEY = 'solummies_2026_my_guest_id';
 
-    let guests = JSON.parse(localStorage.getItem(GUESTS_KEY)) || [];
+    let guests = JSON.parse(localStorage.getItem(LOCAL_GUESTS_KEY)) || [];
+    let anonMessages = JSON.parse(localStorage.getItem(LOCAL_ANON_KEY)) || [];
     let mySignedName = localStorage.getItem(MY_NAME_KEY) || '';
+    let myGuestId = localStorage.getItem(MY_GUEST_ID_KEY) || '';
+
+    async function fetchGuestsFromCloud() {
+      if (!supabaseConfigured) return;
+      try {
+        const rows = await sbFetch(`${GUESTS_TABLE}?select=id,name,created_at&order=id.asc`);
+        guests = rows;
+        localStorage.setItem(LOCAL_GUESTS_KEY, JSON.stringify(guests));
+        renderAllBubbles();
+      } catch (err) {
+        console.error('Gagal load tamu:', err);
+      }
+    }
+
+    async function fetchAnonFromCloud() {
+      if (!supabaseConfigured) return;
+      try {
+        const rows = await sbFetch(`${ANON_TABLE}?select=id,message,created_at&order=id.desc`);
+        anonMessages = rows;
+        localStorage.setItem(LOCAL_ANON_KEY, JSON.stringify(anonMessages));
+        renderAnonMessages();
+      } catch (err) {
+        console.error('Gagal load pesan anonim:', err);
+      }
+    }
+
+    function loadAllCloudData() {
+      fetchGuestsFromCloud();
+      fetchAnonFromCloud();
+    }
 
     function syncSignatureUI() {
       const input = document.getElementById('nameInput');
@@ -1178,8 +1211,13 @@
         return;
       }
 
-      guests.forEach((name) => {
-        const isMine = mySignedName && name.toLowerCase() === mySignedName.toLowerCase();
+      guests.forEach((item) => {
+        const name = typeof item === 'string' ? item : item.name;
+        const rowId = typeof item === 'object' ? String(item.id) : '';
+        const isMine =
+          (myGuestId && rowId === String(myGuestId)) ||
+          (!myGuestId && mySignedName && name.toLowerCase() === mySignedName.toLowerCase());
+
         const bubble = document.createElement('div');
         bubble.className = isMine ? 'bubble mine' : 'bubble';
 
@@ -1216,25 +1254,43 @@
       document.getElementById('guestCount').textContent = `${guests.length} hadir`;
     }
 
-    function signInvitation() {
+    async function signInvitation() {
       if (mySignedName) return;
 
       const input = document.getElementById('nameInput');
       const rawName = input.value.trim();
-
       if (!rawName) {
         input.focus();
         return;
       }
 
       mySignedName = rawName;
-      guests.push(rawName);
-
       localStorage.setItem(MY_NAME_KEY, mySignedName);
-      localStorage.setItem(GUESTS_KEY, JSON.stringify(guests));
+
+      if (supabaseConfigured) {
+        try {
+          const inserted = await sbFetch(`${GUESTS_TABLE}`, {
+            method: 'POST',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ name: rawName })
+          });
+          if (inserted && inserted[0] && inserted[0].id) {
+            myGuestId = String(inserted[0].id);
+            localStorage.setItem(MY_GUEST_ID_KEY, myGuestId);
+          }
+          await fetchGuestsFromCloud();
+        } catch (err) {
+          console.error('Gagal simpan ke Supabase:', err);
+          guests.push({ id: Date.now(), name: rawName });
+          renderAllBubbles();
+        }
+      } else {
+        guests.push({ id: Date.now(), name: rawName });
+        localStorage.setItem(LOCAL_GUESTS_KEY, JSON.stringify(guests));
+        renderAllBubbles();
+      }
 
       syncSignatureUI();
-      renderAllBubbles();
 
       if (typeof confetti === 'function') {
         confetti({
@@ -1246,27 +1302,45 @@
       }
     }
 
-    function removeMySignature() {
+    async function removeMySignature() {
       if (!mySignedName) return;
 
-      guests = guests.filter((g) => g.toLowerCase() !== mySignedName.toLowerCase());
+      if (supabaseConfigured) {
+        try {
+          if (myGuestId) {
+            await sbFetch(`${GUESTS_TABLE}?id=eq.${encodeURIComponent(myGuestId)}`, {
+              method: 'DELETE'
+            });
+          } else {
+            await sbFetch(`${GUESTS_TABLE}?name=ilike.${encodeURIComponent(mySignedName)}`, {
+              method: 'DELETE'
+            });
+          }
+          await fetchGuestsFromCloud();
+        } catch (err) {
+          console.error('Gagal hapus di Supabase:', err);
+        }
+      } else {
+        guests = guests.filter((g) => {
+          const n = typeof g === 'string' ? g : g.name;
+          return n.toLowerCase() !== mySignedName.toLowerCase();
+        });
+        localStorage.setItem(LOCAL_GUESTS_KEY, JSON.stringify(guests));
+        renderAllBubbles();
+      }
+
       mySignedName = '';
-
+      myGuestId = '';
       localStorage.removeItem(MY_NAME_KEY);
-      localStorage.setItem(GUESTS_KEY, JSON.stringify(guests));
-
+      localStorage.removeItem(MY_GUEST_ID_KEY);
       syncSignatureUI();
-      renderAllBubbles();
     }
 
     document.getElementById('nameInput').addEventListener('keypress', function (e) {
       if (e.key === 'Enter') signInvitation();
     });
 
-    // ================= PESAN ANONIM =================
-    const ANON_KEY = 'solummies_2026_anon_msgs_explorer_v2';
-    let anonMessages = JSON.parse(localStorage.getItem(ANON_KEY)) || [];
-
+    // ================= PESAN ANONIM (SUPABASE) =================
     function renderAnonMessages() {
       const wall = document.getElementById('messagesWall');
       wall.innerHTML = '';
@@ -1279,7 +1353,8 @@
         return;
       }
 
-      anonMessages.slice().reverse().forEach((msg) => {
+      anonMessages.forEach((item) => {
+        const msg = typeof item === 'string' ? item : item.message;
         const note = document.createElement('div');
         note.className = 'sticky-note';
 
@@ -1296,7 +1371,7 @@
       });
     }
 
-    function sendAnonMessage() {
+    async function sendAnonMessage() {
       const textarea = document.getElementById('anonInput');
       const val = textarea.value.trim();
       if (!val) {
@@ -1304,15 +1379,32 @@
         return;
       }
 
-      anonMessages.push(val);
-      localStorage.setItem(ANON_KEY, JSON.stringify(anonMessages));
       textarea.value = '';
-      renderAnonMessages();
+
+      if (supabaseConfigured) {
+        try {
+          await sbFetch(`${ANON_TABLE}`, {
+            method: 'POST',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ message: val })
+          });
+          await fetchAnonFromCloud();
+        } catch (err) {
+          console.error('Gagal kirim pesan anonim:', err);
+          anonMessages.unshift({ id: Date.now(), message: val });
+          renderAnonMessages();
+        }
+      } else {
+        anonMessages.unshift({ id: Date.now(), message: val });
+        localStorage.setItem(LOCAL_ANON_KEY, JSON.stringify(anonMessages));
+        renderAnonMessages();
+      }
     }
 
     syncSignatureUI();
     renderAllBubbles();
     renderAnonMessages();
+    loadAllCloudData();
   </script>
 </body>
 </html>
